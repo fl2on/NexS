@@ -1,0 +1,118 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- Always Program Files: nexs-tun.exe runs as SYSTEM, so its folder must not be writable by users. -->
+  <Package Name="NexS" Manufacturer="NexS" Version="$(Version)" Language="3082" Codepage="1252" Scope="perMachine"
+           UpgradeCode="8C0E6B52-3B0B-4E0B-9C53-0D1C6B7E5A41">
+    <SummaryInformation Description="Instalador de NexS" />
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="Ya tienes una versión más nueva de NexS." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="$(Compression)" />
+
+    <Property Id="WINBUILD">
+      <RegistrySearch Id="WinBuild" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR WINBUILD &gt;= 19041" Message="NexS necesita Windows 10 (2004) o Windows 11." />
+    <!-- An update keeps «Todo el sistema por el teléfono» off if the user turned it off. -->
+    <Property Id="NEXSSERVICE">
+      <RegistrySearch Id="NexSService" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\NexS" Name="ImagePath" Type="raw" />
+    </Property>
+
+    <!-- Silent install: msiexec /i NexS.msi /qn AUTOSTART=0 -->
+    <Property Id="AUTOSTART" Value="1" Secure="yes" />
+    <Icon Id="NexS.ico" SourceFile="..\assets\NexS.ico" />
+    <Property Id="ARPPRODUCTICON" Value="NexS.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="NexS" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="NexS">
+      <Component Directory="INSTALLFOLDER">
+        <File Id="NexS.exe" Source="$(Payload)\NexS.exe" KeyPath="yes">
+          <Shortcut Id="StartMenu" Name="NexS" Directory="ProgramMenuFolder" Icon="NexS.ico" Advertise="yes" />
+        </File>
+      </Component>
+      <Component Directory="INSTALLFOLDER">
+        <File Id="Tun.exe" Source="$(Payload)\nexs-tun.exe" KeyPath="yes" />
+        <ServiceControl Id="StopTun" Name="NexS" Stop="both" Wait="yes" />
+      </Component>
+      <Files Directory="INSTALLFOLDER" Include="$(Payload)\**">
+        <Exclude Files="$(Payload)\NexS.exe" />
+        <Exclude Files="$(Payload)\nexs-tun.exe" />
+      </Files>
+    </Feature>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <!-- NexS and its keeper die together; the keeper waits 1 s before restarting, so it can't bring NexS back. -->
+    <CustomAction Id="SetCloseNexS" Property="WixQuietExecCmdLine" Value="&quot;[System64Folder]taskkill.exe&quot; /F /IM NexS.exe" Execute="immediate" />
+    <CustomAction Id="CloseNexS" DllEntry="WixQuietExec" BinaryRef="Wix4UtilCA_X64" Execute="immediate" Return="ignore" />
+    <CustomAction Id="InstallService" FileRef="Tun.exe" ExeCommand="install 10880" Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="SetupUser" FileRef="NexS.exe" ExeCommand="--setup [AUTOSTART]" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <CustomAction Id="RemoveUser" FileRef="NexS.exe" ExeCommand="--remove" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <CustomAction Id="PurgeService" FileRef="Tun.exe" ExeCommand="purge" Execute="deferred" Impersonate="no" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="SetCloseNexS" Before="CloseNexS" />
+      <Custom Action="CloseNexS" Before="InstallValidate" />
+      <Custom Action="RemoveUser" After="StopServices" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="PurgeService" After="RemoveUser" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="SetupUser" After="InstallFiles" Condition="NOT Installed AND NOT WIX_UPGRADE_DETECTED" />
+      <Custom Action="InstallService" Before="InstallFinalize" Condition="NOT REMOVE AND (NEXSSERVICE OR (NOT Installed AND NOT WIX_UPGRADE_DETECTED))" />
+    </InstallExecuteSequence>
+
+    <CustomAction Id="OpenNexS" FileRef="NexS.exe" ExeCommand="" Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Abrir NexS ahora" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <WixVariable Id="WixUIDialogBmp" Value="dialog.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="banner.bmp" />
+    <UIRef Id="NexSUI" />
+  </Package>
+
+  <Fragment>
+    <UI Id="NexSUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <UIRef Id="WixUI_Common" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="ExitDialog" />
+      <DialogRef Id="CancelDlg" />
+
+      <Dialog Id="NexSDlg" Width="370" Height="270" Title="Instalar NexS">
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="WixUI_Bmp_Dialog" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}Instalar NexS [ProductVersion]" />
+        <Control Id="Text" Type="Text" X="135" Y="66" Width="220" Height="50" Transparent="yes" NoPrefix="yes" HideCondition="WIX_UPGRADE_DETECTED"
+                 Text="NexS te deja usar el internet de tu teléfono en esta PC. Si ya lo tienes abierto, se cerrará y el internet se cortará un momento." />
+        <Control Id="Upgrade" Type="Text" X="135" Y="66" Width="220" Height="50" Transparent="yes" NoPrefix="yes" Hidden="yes" ShowCondition="WIX_UPGRADE_DETECTED"
+                 Text="Hay una versión nueva. Tus ajustes se conservan. NexS se cerrará y el internet se cortará un momento." />
+        <Control Id="Autostart" Type="CheckBox" X="135" Y="130" Width="220" Height="17" Property="AUTOSTART" CheckBoxValue="1" HideCondition="WIX_UPGRADE_DETECTED"
+                 Text="Abrir NexS al encender la PC" />
+        <Control Id="Line" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Install" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" ElevationShield="yes" Text="&amp;Instalar">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancelar">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenNexS" Order="1" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" />
+
+      <InstallUISequence>
+        <Show Dialog="NexSDlg" Before="ProgressDlg" Condition="NOT Installed" />
+      </InstallUISequence>
+    </UI>
+  </Fragment>
+</Wix>

@@ -1,0 +1,17 @@
+bin/
+obj/
+dist/
+*.user
+android/build/
+android/*.keystore
+tun/*.exe
+
+.claude/
+.env
+.env.*
+*.jks
+*.pfx
+*.pem
+*.key
+*.keystore
+local.properties
