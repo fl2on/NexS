@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="232" height="44" viewBox="0 0 232 44" role="img" aria-label="Descargar para Android">
-  <rect width="232" height="44" rx="8" fill="#2B3036"/>
-  <path d="M24 13v13m-6-5.500 6 6 6-6M17 31h14" fill="none" stroke="#F3F3F3" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="44" y="27.500" font-family="'Segoe UI', -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="15.500" font-weight="600" fill="#F3F3F3">Descargar para Android</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="44" aria-label="Descargar para Android" role="img" viewBox="0 0 232 44"><rect width="232" height="44" fill="#2B3036" rx="8"/><path fill="none" stroke="#F3F3F3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M24 13v13m-6-5.500 6 6 6-6M17 31h14"/><text x="44" y="27.5" fill="#F3F3F3" font-family="'Segoe UI', -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600">Descargar para Android</text></svg>
