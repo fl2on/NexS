@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 108dp canvas, the N kept inside the 66dp safe zone in the middle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="20.4" android:translateY="20.4" android:scaleX="0.7" android:scaleY="0.7">
+        <path android:strokeColor="#54E6BD" android:strokeWidth="7" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M29,65 L29,31 L67,65 L67,31" />
+        <path android:fillColor="#F6F8FB" android:pathData="M29,25 A6,6 0,1 1,29 37 A6,6 0,1 1,29 25 M67,59 A6,6 0,1 1,67 71 A6,6 0,1 1,67 59" />
+    </group>
+</vector>

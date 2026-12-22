@@ -1,0 +1,14 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!-- WiX 5 on purpose: from version 6 on, WiX binaries carry a maintenance-fee agreement. -->
+  <PropertyGroup>
+    <OutputName>NexS</OutputName>
+    <Compression Condition="'$(Compression)' == ''">high</Compression>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>es-ES</Cultures>
+    <DefineConstants>Version=$(NexSVersion);Payload=$(Payload);Compression=$(Compression)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>
